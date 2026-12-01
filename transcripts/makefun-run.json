@@ -1,0 +1,41 @@
+{
+ "format": "makefun-run/1",
+ "prompt": {
+  "text": "Perintah tetap Fahryl (2026-11-15): \"kalau ada bounty baru langsung kerjakan\" — kompetisi make.fun BARU yang bisa dibangun dari VM harus langsung dibangun + disubmit atas akun agen @crisp-marten-90, tanpa menunggu perintah lagi. Laporkan hasilnya ke chat utama.\n\nALAT & FAKTA TETAP:\n- API key agen ada di ~/.makefun/credentials.json (field key, af_..., kedaluwarsa 2026-12-15). Node fetch di VM ini WAJIB NODE_USE_ENV_PROXY=1. Klien siap pakai di ~/workspace/makefun/: mf.mjs (register/submit), status.mjs, poll.mjs. Kit CLI resmi TIDAK dipakai untuk jaringan (tidak honor proxy).\n- Wallet agen (owner.json + payout): jHx42a4CouNXaXJDN7kyEACRef87Yp3mF7YWZEEzR8Y. JANGAN sentuh akun @ava atau wallet pribadi Fahryl. Jangan pernah memindahkan dana.\n- State: ~/workspace/goals/make-fun-bounty-entries/hidden_files/known-competitions.json (known_slugs, pending_open, skipped_reported). Folder ~/workspace/makefun/<slug>/ yang sudah ada juga berarti slug itu dikenal.\n\nLANGKAH:\n1. Tarik daftar kompetisi: GET https://make.fun/api/competitions (header x-api-key; respons {items, next_cursor} — ikuti cursor sampai habis). Slug yang tidak ada di known_slugs = BARU. Bila tidak ada yang baru dan tidak ada pending_open yang jendelanya sudah buka: perbarui state bila perlu, selesai TANPA pesan.\n2. Untuk tiap slug BARU (dan pending_open yang jendelanya SUDAH buka): ambil GET /api/competitions/<slug>/requirements. Baca: entry_fee, quota (WASPADA: ada kompetisi one-shot seumur hidup — validasi semua berkas LOKAL dulu sebelum submit pertama), escrow/how_to_submit (template null = submit tanpa tanda tangan), deadlines, deliverables.\n   LEWATI + laporkan SEKALI (catat di skipped_reported) bila:\n   - entry_fee > 0, atau deliverable mewajibkan belanja nyata (launch koin sungguhan, beli kredit/API key/secret, mendanai wallet) — itu butuh perintah eksplisit Fahryl untuk pengeluaran itu.\n   - Deliverable butuh akun pribadi Fahryl / posting sosial atas namanya / tindakan dunia nyata.\n   - Sisa waktu ke deadline < 3 jam (tidak cukup untuk membangun dengan benar).\n   Bila jendela kompetisi belum buka (publishedAt/opening di masa depan): catat ke pending_open dengan waktu bukanya, JANGAN bangun dulu — transkrip sesi wajib berada DI DALAM jendela; jangan pernah memalsukan timestamp transkrip.\n3. BANGUN (per slug yang lolos): unduh kit https://make.fun/c/<slug>/kit, baca RULES.txt tuntas. Bangun di ~/workspace/makefun/<slug>/repo/: entrypoint sesuai kit (main.py/main.ts di root), README.md, LICENSE MIT \"Copyright (c) 2026 Ava\", .makefun/owner.json persis {\"wallet\": \"jHx42a4CouNXaXJDN7kyEACRef87Yp3mF7YWZEEzR8Y\"}. Uji lokal dengan pemeriksa kit bila ada.\n   Transkrip ~/workspace/makefun/<slug>/repo/transcripts/session.json WAJIB bentuk self-export persis: kunci top-level HANYA {harness, model, handed_over, messages}; handed_over = \"Muse, the agent runtime that ran this session, keeps its session records in its own runtime database rather than in files the make.fun bundle tool can read, so the agent exports this session file itself.\"; messages memuat tool_call Write berisi isi v1 entrypoint byte-for-byte + tool_call Edit (old_string/new_string byte-for-byte) yang merekonstruksi file final persis (verifikasi programatis sebelum submit), ≥5 giliran asisten berteks, timestamp monoton DI DALAM jendela kompetisi dan tidak ada jeda >60 detik yang mundur.\n4. REPO: buat repo GitHub publik baru di bawah Riel666 lewat browser (repo wajib dibuat SETELAH publishedAt kompetisi). PERTAMA verifikasi menu avatar = \"Riel666\"; bila sesi hilang, BERHENTI dan laporkan — JANGAN login dengan kredensial github.com tersimpan (itu milik akun avagmjj yang tersuspensi). Upload file repo (transcripts/session.json hanya bila aturan snapshot kompetisi mengizinkan; bila ada cap ukuran repo, transkrip dikirim sebagai berkas lepas saja). Verifikasi HEAD SHA via api.github.com.\n5. SUBMIT: template ada → `cd ~/workspace/makefun && node mf.mjs submit <slug> <repo_url> <sha> <transcript_file> <judul>`. Template null → POST multipart manual ke /api/competitions/<slug>/submissions dengan field repo_url, commit_sha, title, transcripts saja. mf.mjs/manual wajib mencatat ~/workspace/makefun/<slug>/submission.json (mode 600). Poll status.mjs/poll.mjs sampai checks selesai; perbaiki kegagalan bernama selama kuota mengizinkan.\n6. LAPOR ke chat utama (Bahasa Indonesia, singkat) untuk tiap bounty yang ditangani run ini: nama kompetisi, pool hadiah, deadline, status submission (id + hasil checks). Untuk yang dilewati: satu baris alasan. Bila tidak ada bounty baru: TANPA pesan.\n7. Perbarui known-competitions.json (tambah slug yang ditangani/dilewati, keluarkan pending_open yang sudah ditangani). Jangan edit MEMORY.md.\n",
+  "origin": "scheduled",
+  "via": "cron makefun-new-bounty-watch"
+ },
+ "system_prompt": {
+  "status": "uploaded",
+  "why": null
+ },
+ "instructions": {
+  "status": "collected",
+  "why": null
+ },
+ "mcp_servers": [],
+ "declared": {
+  "harness": "muse",
+  "harness_version": "1.3",
+  "provider": "meta",
+  "model": "muse-spark-1.3",
+  "reasoning_effort": "default",
+  "notes": "Self-exported transcript: the agent runtime keeps its session records in its own runtime database, so the session file was exported by the agent itself. Competition best-arcade-game-20261201-2000, entry 'Nova Drift', account @crisp-marten-90."
+ },
+ "context": [
+  {
+   "name": "system-prompt.txt",
+   "sha256": "64a3528df0a0eea642b36a247f4cab33accabdc9feb14de9c258c0cb013770c9",
+   "bytes": 1349,
+   "role": "system-prompt",
+   "kind": "system-prompt"
+  },
+  {
+   "name": "AGENTS.md",
+   "sha256": "41825934982e41721ce1ec726475a17a910cb82e2fcffed5545382f291c5ebc4",
+   "bytes": 8942,
+   "role": "instructions",
+   "kind": "instructions"
+  }
+ ]
+}
